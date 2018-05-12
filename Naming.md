@@ -1,0 +1,31 @@
+Here's all the excellent general tips: https://golang.org/doc/effective_go.html#names
+
+The following are more specific cases:
+
+* Don't use Get* -- just use the name itself, when a "getter" is necessary
+
+* Do use Set* -- setter + field name -- this is convention in Qt too
+
+* Uppercase all Fields in general -- Strongly prefer to just deal with the fields directly without having to go through a getter method, and we want embedded objects and anyone else to be able to access those fields, and they also need to be saved / loaded through JSON, etc
+
+* Above means that there can be conflicts for any interfaces that need to provide access to those fields, if you also want to export the fields in the struct implementation.  You have to be creative in coming up with different but equally sensible names in both the interface and the implementer.
+
+* `Delete` instead of `Remove`  `Iface` for `interface{}`
+
+* Unless it is a one-liner converter to a given type or value like Stringer, it can be challenging to name an interface and a base type for that interface differently.
+	+ The Interface should generally be given priority, and have the cleaner name.  Base types are only typed relatively rarely at start of structs that embed them, so they are less important.
+	+ One not-so-good idea: Add a capital I at the end of an interface when it is designed for derived types of a given base, e.g., `EventI` for structs that embed type `Event` -- I couldn't find anything about this in searching but somehow it doesn't seem like the "Go" way..
+	
+* It *IS* ok to have types and fields / members of the same name!  So EventType() EventType is perfectly valid and that's a relief :)
+
+* It is hard to remember, but important, that everything will be prefixed by the package name for users of the package, so *don't put a redundant prefix on anything*
+
+* Use `AsType()` for methods that give you that give you that concrete type from a struct (where it isn't a conversion, just selecting that view of it)
+
+### Enums (const int)
+
+* Use plural for enum type, instead of using a "Type" suffix -- e.g., `NodeSignals` instead of `NodeSignalType`, and in general use a consistent prefix for all enum values: NodeSignalAdded etc 
+
+* version of go generate stringer utility generates conversions back from string to given type: https://github.com/goki/stringer
+
+* ki.EnumRegister (kit.AddEnum) -- see kit/types.go -- adds a lot of important functionality to enums
