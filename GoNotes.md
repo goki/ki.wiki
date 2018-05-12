@@ -1,6 +1,6 @@
 This page contains misc notes about Go that might be particularly helpful for people coming from C++ or related languages.
 
-General summary that covers a lot of the basics: [Go For C++ Programmers](https://github.com/golang/go/wiki/GoForCPPProgrammers)
+General summary that covers a lot of the basics: [Go For C++ Programmers](https://github.com/golang/go/wiki/GoForCPPProgrammers)  and [Another One](https://www.murrayc.com/permalink/2017/06/26/a-c-developer-looks-at-go-the-programming-language-part-1-simple-features/)
 
 # Interfaces, Embedded types
 
