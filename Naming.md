@@ -27,7 +27,7 @@ The following are more specific cases:
     + **Encode / Decode** use Write / Read to impl *parsing* level functions -- just deal with AST-level tokens etc
     + **Marshal / Unmarshal** use Encode / Decode to implement serialization of object structures https://en.wikipedia.org/wiki/Marshalling_(computer_science) -- these are "impl" level routines that can be nested etc
     + **Send / Recv** are simple convenience wrappers around Marshal / Unmarshal, providing generic, simple io.Writer / io.Reader args, and handling any overall pre / post updating to ensure everything is ready to use.
-    + **Load / Save** are highest-level user-facing methods wrapping Send / Recv, operating on files, and potentially providing a gui-level file chooser interface, etc
+    + **Save / Load** are highest-level user-facing methods wrapping Send / Recv, operating on files, and potentially providing a gui-level file chooser interface, etc
 
 ### Enums (const int)
 
