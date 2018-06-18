@@ -22,7 +22,7 @@ The following are more specific cases:
 
 * Use `AsType()` for methods that give you that give you that concrete type from a struct (where it isn't a conversion, just selecting that view of it)
 
-* IO functions: Here's my attempt to make sense of Go library conventions for 4 levels of IO abstraction:
+* IO functions: Here's my attempt to make sense of Go library conventions to provide up to 5 levels of IO abstraction:
     + **Write / Read** are low-level dealing with raw byte streams
     + **Encode / Decode** use Write / Read to impl *parsing* level functions -- just deal with AST-level tokens etc
     + **Marshal / Unmarshal** use Encode / Decode to implement serialization of object structures https://en.wikipedia.org/wiki/Marshalling_(computer_science) -- these are "impl" level routines that can be nested etc
