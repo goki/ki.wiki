@@ -23,11 +23,12 @@ The following are more specific cases:
 * Use `AsType()` for methods that give you that give you that concrete type from a struct (where it isn't a conversion, just selecting that view of it)
 
 * IO functions: Here's my attempt to make sense of Go library conventions to provide up to 5 levels of IO abstraction:
-    + **Write / Read** are low-level dealing with raw byte streams
-    + **Encode / Decode** use Write / Read to impl *parsing* level functions -- just deal with AST-level tokens etc
-    + **Marshal / Unmarshal** use Encode / Decode to implement serialization of object structures https://en.wikipedia.org/wiki/Marshalling_(computer_science) -- these are "impl" level routines that can be nested etc
-    + **Send / Recv** are simple convenience wrappers around Marshal / Unmarshal, providing generic, simple io.Writer / io.Reader args, and handling any overall pre / post updating to ensure everything is ready to use.
-    + **Save / Load** are highest-level user-facing methods wrapping Send / Recv, operating on files, and potentially providing a gui-level file chooser interface, etc
+    + *Plain* **Write / Read** without a format specifier, and operating on raw bytes, are lowest level
+    + format-specific **Encode / Decode** use `Write / Read` to impl *parsing* level functions -- just deal with AST-level tokens etc
+    + format-specific **Marshal / Unmarshal** use `Encode / Decode` to implement serialization of object structures https://en.wikipedia.org/wiki/Marshalling_(computer_science) -- these are "impl" level routines that can be nested etc
+    + ==== below are extra methods provided to top-level entities that the "end user" will want to Save & Load ====
+    + format-specific **Write / Read** (e.g., `WriteJSON, ReadXML`) are simple convenience wrappers around Marshal / Unmarshal, providing generic, simple `io.Writer / io.Reader` args, and handling any overall pre / post updating to ensure everything is ready to use.  Considered "Send / Recv" here but that seems to communication-specific -- re-using Write / Read seems fine given that these take the `io.Writer / Reader` args, and have the format-specific suffix, and are the lowest level of the "end user" stack..
+    + format-specific **Save / Load** (e.g., `SaveJSON, LoadXML`) are highest-level user-facing methods wrapping format-specific `Write / Read`, operating on files using `io.Create / io.Open`, and potentially providing a gui-level file chooser interface, etc
 
 ### Enums (const int)
 
