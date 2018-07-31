@@ -1,4 +1,4 @@
-Here's all the excellent general tips: https://golang.org/doc/effective_go.html#names
+Here's all the excellent general tips: https://golang.org/doc/effective_go.html#names and that page plus this one: https://github.com/golang/go/wiki/CodeReviewComments contain great general tips for coding and naming conventions.
 
 The following are more specific cases:
 
@@ -32,10 +32,17 @@ The following are more specific cases:
     + format-specific **Write / Read** (e.g., `WriteJSON, ReadXML`) are simple convenience wrappers around Marshal / Unmarshal, providing generic, simple `io.Writer / io.Reader` args, and handling any overall pre / post updating to ensure everything is ready to use.  Considered "Send / Recv" here but that seems to communication-specific -- re-using Write / Read seems fine given that these take the `io.Writer / Reader` args, and have the format-specific suffix, and are the lowest level of the "end user" stack..
     + format-specific **Save / Load** (e.g., `SaveJSON, LoadXML`) are highest-level user-facing methods wrapping format-specific `Write / Read`, operating on files using `io.Create / io.Open`, and potentially providing a gui-level file chooser interface, etc
 
-### Enums (const int)
+# Enums (const int)
 
 * Use plural for enum type, instead of using a "Type" suffix -- e.g., `NodeSignals` instead of `NodeSignalType`, and in general use a consistent prefix for all enum values: NodeSignalAdded etc 
 
 * version of go generate stringer utility generates conversions back from string to given type: https://github.com/goki/stringer
 
 * ki.EnumRegister (kit.AddEnum) -- see kit/types.go -- adds a lot of important functionality to enums
+
+# Return types and errors
+
+Dealing with errors is always annoying, and managing all those extra `error` return values seems like a pain -- it is tempting to use "in band" error values (-1, nil, etc) -- but this is convincingly contradicted here: https://github.com/golang/go/wiki/CodeReviewComments#in-band-errors
+
+In general, if something can have multiple possible error conditions, use an error return -- if it has only one completely obvious error condition (e.g., index out of range), then it is tempting to use an in-band return value, but is actually much clearer to use a second `bool` value instead of the error value.  The bool is fully as lightweight and efficient as a -1, but much clearer, and is familiar from the map access case.  Interesting that there isn't an equivalent "ok" case for slice indexing..
+
