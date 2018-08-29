@@ -1,5 +1,7 @@
 Here's all the excellent general tips: https://golang.org/doc/effective_go.html#names and that page plus this one: https://github.com/golang/go/wiki/CodeReviewComments contain great general tips for coding and naming conventions.
 
+# Specific Cases
+
 The following are more specific cases:
 
 * Don't use Get* -- just use the name itself, when a "getter" is necessary -- and in general avoid getters wherever possible.
@@ -12,7 +14,10 @@ The following are more specific cases:
 
 * Above means that there can be conflicts for any interfaces that need to provide access to those fields, if you also want to export the fields in the struct implementation.  You have to be creative in coming up with different but equally sensible names in both the interface and the implementer.
 
-* `Delete` instead of `Remove`  `Iface` for `interface{}` `Filename` instead of `FileName`
+* `Delete` instead of `Remove`
+* `Iface` for `interface{}`
+* `Filename` instead of `FileName`
+* avoid adding generic terms like `Item` or `Data` to names -- you'll find that they are usually superfluous..
 
 * Unless it is a one-liner converter to a given type or value like Stringer, it can be challenging to name an interface and a base type for that interface differently.
 	+ The Interface should generally be given priority, and have the cleaner name.  Base types are only typed relatively rarely at start of structs that embed them, so they are less important.
@@ -24,15 +29,23 @@ The following are more specific cases:
 
 * Use `AsType()` for methods that give you that give you that concrete type from a struct (where it isn't a conversion, just selecting that view of it)
 
-* IO functions: Here's my attempt to make sense of Go library conventions to provide up to 5 levels of IO abstraction:
-    + *Plain* **Write / Read** without a format specifier, and operating on raw bytes, are lowest level
-    + format-specific **Encode / Decode** use `Write / Read` to impl *parsing* level functions -- just deal with AST-level tokens etc
-    + format-specific **Marshal / Unmarshal** use `Encode / Decode` to implement serialization of object structures https://en.wikipedia.org/wiki/Marshalling_(computer_science) -- these are "impl" level routines that can be nested etc
-    + ==== below are extra methods provided to top-level entities that the "end user" will want to Save & Load ====
-    + format-specific **Write / Read** (e.g., `WriteJSON, ReadXML`) are simple convenience wrappers around Marshal / Unmarshal, providing generic, simple `io.Writer / io.Reader` args, and handling any overall pre / post updating to ensure everything is ready to use.  Considered "Send / Recv" here but that seems to communication-specific -- re-using Write / Read seems fine given that these take the `io.Writer / Reader` args, and have the format-specific suffix, and are the lowest level of the "end user" stack..
-    + format-specific **Save / Load** (e.g., `SaveJSON, LoadXML`) are highest-level user-facing methods wrapping format-specific `Write / Read`, operating on files using `io.Create / io.Open`, and potentially providing a gui-level file chooser interface, etc
+## IO Methods
 
-# Enums (const int)
+IO functions: Here's my attempt to make sense of Go library conventions to provide up to 5 levels of IO abstraction:
+
+* *Plain* **Write / Read** without a format specifier, and operating on raw bytes, are lowest level
+
+* format-specific **Encode / Decode** use `Write / Read` to impl *parsing* level functions -- just deal with AST-level tokens etc
+
+* format-specific **Marshal / Unmarshal** use `Encode / Decode` to implement serialization of object structures https://en.wikipedia.org/wiki/Marshalling_(computer_science) -- these are "impl" level routines that can be nested etc
+
+* ==== below are extra methods provided to top-level entities that the "end user" will want to use ====
+
+* format-specific **Write / Read** (e.g., `WriteJSON, ReadXML`) are simple convenience wrappers around Marshal / Unmarshal, providing generic, simple `io.Writer / io.Reader` args, and handling any overall pre / post updating to ensure everything is ready to use.  Considered "Send / Recv" here but that seems to communication-specific -- re-using Write / Read seems fine given that these take the `io.Writer / Reader` args, and have the format-specific suffix, and are the lowest level of the "end user" stack..
+
+* format-specific **Save / Open** (e.g., `SaveJSON, OpenXML`) are highest-level user-facing methods wrapping format-specific `Write / Read`, operating on files using `io.Create / io.Open`, and potentially providing a gui-level file chooser interface, etc.  Using **Open** here instead of *Load* because gui's uniformly use Open, so that seems to be the term of art, and the io.Open call is the first line of said functions, so..
+
+## Enums (const int)
 
 * Use plural for enum type, instead of using a "Type" suffix -- e.g., `NodeSignals` instead of `NodeSignalType`, and in general use a consistent prefix for all enum values: NodeSignalAdded etc 
 
