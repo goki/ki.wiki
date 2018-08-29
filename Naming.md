@@ -17,6 +17,7 @@ The following are more specific cases:
 * `Delete` instead of `Remove`
 * `Iface` for `interface{}`
 * `Filename` instead of `FileName`
+* `Buf` instead of `Buff`
 * avoid adding generic terms like `Item` or `Data` to names -- you'll find that they are usually superfluous..
 
 * Unless it is a one-liner converter to a given type or value like Stringer, it can be challenging to name an interface and a base type for that interface differently.
