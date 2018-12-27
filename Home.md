@@ -1,4 +1,4 @@
-Welcome to the GoKi wiki!
+**Welcome to the GoKi wiki!**
 
 Among other things, the wiki contains motivation, design discussion for the GoKi project, plus additional documentation for the core Ki Tree structure.
 
