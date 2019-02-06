@@ -4,15 +4,15 @@ Here's all the excellent general tips: https://golang.org/doc/effective_go.html#
 
 The following are more specific cases:
 
-* Don't use Get* -- just use the name itself, when a "getter" is necessary -- and in general avoid getters wherever possible.
+* Don't use Get* -- just use the name itself, when a "getter" is necessary -- and in general avoid getters wherever possible (see next item)
+
+* Accessor routines (when needed): generally create two different routines, one that only returns the item or nil if not found, and another that also returns an error:  e.g.,:
+    + `ThingByName(name string) Thing` -- the return can be directly cast into another desired type, and often the user has every expectation that this will work, so all the extra checking and multiple returns only gets in the way.
+    + `ThingByNameTry(name string) (Thing, error)` -- "Try" version connotes possibility of failure and error val.  The ONLY reason to actually have this version is so you have a ready-made error message available for logging etc.  Thus, although Go uses a bool for the `map[key]` accessor (e.g., `val, ok := map[key]`), use the error here!  If you really don't want to return the error, then don't even bother creating the Try version -- just test the return for != nil.
 
 * Do use Set* -- setter + field name -- this is convention in Qt too.
     + `SetString` is example of another case where an entire something can be set by passing a given type (e.g., a string) -- use shorter form instead of e.g., SetFromString or SetFmString -- SetString occurs in official go libs but SetFromString does not.  Also `FromString` is missing the key "Set" semantics, and mainly occurs in official libs in a small number of windows-based methods.
     + Avoid technical process-based names unless they are really what it is all about -- e.g., don't call something "Parse" if its real function is to set values of the object from a string -- `SetString` is a much better name in this case.
-
-* Accessor routines: generally create two different routines, one that only returns the item or nil if not found, and another that also returns bool or error:  e.g.,:
-    + `ThingByName(name string) Thing` -- the return can be directly cast into another desired type, and often the user has every expectation that this will work, so all the extra checking etc only gets in the way
-    + `ThingByNameTry(name string) (Thing, error)` -- "Try" version connotes possibility of failure and error / bool val.  Go uses a bool for the `map[key]` accessor (e.g., `val, ok := map[key]`) and if there is really only one kind of way to fail to find something, then that is probably preferable -- otherwise if you often need the error message or there are multiple ways to fail, then return the error.
 
 * Uppercase all Fields in general -- Strongly prefer to just deal with the fields directly without having to go through a getter method, and we want embedded objects and anyone else to be able to access those fields, and they also need to be saved / loaded through JSON, etc
 
