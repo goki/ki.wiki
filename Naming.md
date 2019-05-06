@@ -30,7 +30,7 @@ The following are more specific cases:
 
 * Use `AsType()` for methods that give you that give you that concrete type from a struct (where it isn't a conversion, just selecting that view of it)
 
-# Interface accessor methods vs. exported struct field name clashes: Nicknames and Formal names
+# Interface accessor methods vs. exported struct field name clashes: Formal vs. Nicknames
 
 There are two main types of Interfaces (in the world of GoKi at least):
 
