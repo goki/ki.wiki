@@ -9,6 +9,7 @@ The following are more specific cases:
 * Accessor routines (when needed): generally create two different routines, one that only returns the item or nil if not found, and another that also returns an error:  e.g.,:
     + `ThingByName(name string) Thing` -- the return can be directly cast into another desired type, and often the user has every expectation that this will work, so all the extra checking and multiple returns only gets in the way.
     + `ThingByNameTry(name string) (Thing, error)` -- "Try" version connotes possibility of failure and error val.  The ONLY reason to actually have this version is so you have a ready-made error message available for logging etc.  Thus, although Go uses a bool for the `map[key]` accessor (e.g., `val, ok := map[key]`), use the error here!  If you really don't want to return the error, then don't even bother creating the Try version -- just test the return for != nil.
+    + The non-try version conflicts with the Go std advice on not returning "in band" errors: https://github.com/golang/go/wiki/CodeReviewComments#in-band-errors -- but in practice, the prevalent need to convert the result of an accessor into another type outweighs the arguments there, and we provide the *Try version when you really are uncertain, with the added benefit of a nicely-formatted informative error message to pass around or print out!
 
 * Do use Set* -- setter + field name -- this is convention in Qt too.
     + `SetString` is example of another case where an entire something can be set by passing a given type (e.g., a string) -- use shorter form instead of e.g., SetFromString or SetFmString -- SetString occurs in official go libs but SetFromString does not.  Also `FromString` is missing the key "Set" semantics, and mainly occurs in official libs in a small number of windows-based methods.
@@ -67,7 +68,9 @@ IO functions: Here's my attempt to make sense of Go library conventions to provi
 
 * format-specific **Marshal / Unmarshal** use `Encode / Decode` to implement serialization of object structures https://en.wikipedia.org/wiki/Marshalling_(computer_science) -- these are "impl" level routines that can be nested etc
 
-* ==== below are extra methods provided to top-level entities that the "end user" will want to use ====
+## Extra "end-user" IO methods
+
+These are extra methods provided to top-level entities that the "end user" will want to use:
 
 * format-specific **Write / Read** (e.g., `WriteJSON, ReadXML`) are simple convenience wrappers around Marshal / Unmarshal, providing generic, simple `io.Writer / io.Reader` args, and handling any overall pre / post updating to ensure everything is ready to use.  Considered "Send / Recv" here but that seems to communication-specific -- re-using Write / Read seems fine given that these take the `io.Writer / Reader` args, and have the format-specific suffix, and are the lowest level of the "end user" stack..
 
@@ -80,10 +83,3 @@ IO functions: Here's my attempt to make sense of Go library conventions to provi
 * version of go generate stringer utility generates conversions back from string to given type: https://github.com/goki/stringer
 
 * ki.EnumRegister (kit.AddEnum) -- see kit/types.go -- adds a lot of important functionality to enums
-
-# Return types and errors
-
-Dealing with errors is always annoying, and managing all those extra `error` return values seems like a pain -- it is tempting to use "in band" error values (-1, nil, etc) -- but this is convincingly contradicted here: https://github.com/golang/go/wiki/CodeReviewComments#in-band-errors
-
-In general, if something can have multiple possible error conditions, use an error return -- if it has only one completely obvious error condition (e.g., index out of range), then it is tempting to use an in-band return value, but is actually much clearer to use a second `bool` value instead of the error value.  The bool is fully as lightweight and efficient as a -1, but much clearer, and is familiar from the map access case.  Interesting that there isn't an equivalent "ok" case for slice indexing..
-
