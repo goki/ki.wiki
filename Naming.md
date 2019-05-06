@@ -23,10 +23,6 @@ The following are more specific cases:
 * `Filename` instead of `FileName`
 * `Buf` instead of `Buff`
 * avoid adding generic terms like `Item` or `Data` to names -- you'll find that they are usually superfluous..
-
-* Unless it is a one-liner converter to a given type or value like Stringer, it can be challenging to name an interface and a base type for that interface differently.
-	+ The Interface should generally be given priority, and have the cleaner name.  Base types are only typed relatively rarely at start of structs that embed them, so they are less important.
-	+ One not-so-good idea: Add a capital I at the end of an interface when it is designed for derived types of a given base, e.g., `EventI` for structs that embed type `Event` -- I couldn't find anything about this in searching but somehow it doesn't seem like the "Go" way..
 	
 * It *IS* ok to have types and fields / members of the same name!  So EventType() EventType is perfectly valid and that's a relief :)
 
@@ -34,7 +30,34 @@ The following are more specific cases:
 
 * Use `AsType()` for methods that give you that give you that concrete type from a struct (where it isn't a conversion, just selecting that view of it)
 
-## IO Methods
+# Interface accessor methods vs. exported struct field name clashes: Nicknames and Formal names
+
+There are two main types of Interfaces (in the world of GoKi at least):
+
+* The easy "standard" case, where the Interface exists to abstract over multiple possible "internal" implementations of something, and these impls use purely unexported lowercase names.  This is how it works for e.g., GoGi `oswin` drivers, and the `gpu` package etc.  In this case, the interface uses uppercase versions of the field names as the "no Get", clean accessor methods: e.g., `Name()` returns the struct `.name` field.  Perfect.
+
+* The more prevalent case in GoKi / GoGi etc, using the ["Open Source" Design Philosophy](https://github.com/goki/gi/wiki/Design), is to use uppercase, "open", exported field names, which then immediately leads to conflicts between accessors and struct field names.
+
+One solution is to fall back on `Get`, but that is so ugly.. Another solution would be to add a letter prefix like `I` in front of each such method, but again, not too elegant looking.
+
+Instead, we adopt the following convention:
+
+* **Formal names** are used in the interface accessor methods.  These are the full, longer, "official" names.
+* **Nicknames** are used for the struct impl fields.  These are shorter, sometimes a bit weird, informal names.
+
+Here are some "standard" examples from Ki/Gi/emergent (Formal -> Nickname)
+* Name -> Nm
+* Children -> Kids, Parent -> Par
+* Type -> Typ
+* Text -> Txt
+* Style -> Sty
+* Class -> Cls
+
+Overall, this is not ideal, but seems like the best overall compromise.
+
+Btw, the function of the interface in this "Open Source" design model, if not to hide the impl, is instead to enable virtual function calling within Go -- see [[Design]] page for more info.  Thus, each impl of a given interface is open and exported, and can easily be accessed and modified in sub-types in other packages (i.e., using anonymous embedding), but the overall interface(s) allow appropriate derive-type methods to be called as needed.
+
+# IO Methods
 
 IO functions: Here's my attempt to make sense of Go library conventions to provide up to 5 levels of IO abstraction:
 
@@ -50,7 +73,7 @@ IO functions: Here's my attempt to make sense of Go library conventions to provi
 
 * format-specific **Save / Open** (e.g., `SaveJSON, OpenXML`) are highest-level user-facing methods wrapping format-specific `Write / Read`, operating on files using `io.Create / io.Open`, and potentially providing a gui-level file chooser interface, etc.  Using **Open** here instead of *Load* because gui's uniformly use Open, so that seems to be the term of art, and the io.Open call is the first line of said functions, so..
 
-## Enums (const int)
+# Enums (const int)
 
 * Use plural for enum type, instead of using a "Type" suffix -- e.g., `NodeSignals` instead of `NodeSignalType`, and in general use a consistent prefix for all enum values: NodeSignalAdded etc 
 
