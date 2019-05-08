@@ -23,7 +23,7 @@ The following are more specific cases:
 * `Iface` for `interface{}`
 * `Filename` instead of `FileName`
 * `Buf` instead of `Buff`
-* avoid adding generic terms like `Item` or `Data` to names -- you'll find that they are usually superfluous..
+* avoid adding generic terms like `Item`, `Data`, `State`, `Run`, `Compute`, etc to names -- you'll find that they are usually superfluous -- almost everything a computer does involves these things, so just focus on what uniquely applies to the particular case you're trying to name.
 	
 * It *IS* ok to have types and fields / members of the same name!  So EventType() EventType is perfectly valid and that's a relief :)
 
