@@ -33,6 +33,8 @@ The following are more specific cases:
 
 * Use `TheThing` if you just have one instance of a given type -- e.g., `oswin.TheApp` in GoGi is the one instance of the App type.
 
+* `Recycle*` for method that looks for a suitable existing item, and uses it, or returns a new one if nothing suitable found.  Used to call this FindOrMake, which is kind of awkward.
+
 # Interface accessor methods vs. exported struct field name clashes: Formal vs. Nicknames
 
 There are two main types of Interfaces (in the world of GoKi at least):
