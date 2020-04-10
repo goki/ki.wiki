@@ -46,7 +46,12 @@ Here are a few additional points:
 
 Another critical element of the GoKi infrastructure is a type registry, implemented in the `kit` package, which is simply a map between a string type name and the corresponding `reflect.Type`.  This allows type names to be saved in JSON files, and used at load time to create objects of the correct type in the Ki tree nodes.  This enables for example the GoGi GUI designer to save and load JSON files of a scene graph composed of arbitrary GUI types.  The package name is included in the type name so names should be unique, and the same tech applies to user-defined GUI types, etc.
 
-# Should Go have a builtin Tree type?
+# Signals
 
-No, this doesn’t make sense.  The `Ki` tree was really easy to build on top of slices, and slices do all the actual containing work -- the rest of it is just all the hierarchical infrastructure, which someone else might want to do differently, and definitely doesn’t belong as built-in to the language.  To date, the existing Go language has proven ideal for implementing the GoKi concept, and all the simplicity, elegance, and fast compile times have really made it a satisfying and aesthetically pleasing experience all around.
+The signal function passes 4 arguments (recv, send, signal, and data) -- but in many cases you could just rely on 
+**capturing closures** to access relevant variables.  However, when used inside loops, there are hard-to-recognize bugs produced in this case (you're capturing the variable, not its exact value at each point in the loop), and some of these signals can be very long-lived and thus could potentially put unnecessary stress on the GC system through the captures, so in general it is more robust to use the function args.  You can usually just copy the function signature from nearby code, and use capturing closures when it is reasonable to do so.
+
+# KiT_ prefix
+
+The `kit` type registry naming convention is to call the type name `KiT_MyType` for type `MyType`. The linter complains about the underscore in the `KiT_` prefix, but this seems like a reasonable exception to the standard Go naming conventions, given that these are a whole class of type names that shadow their source types -- it seems very intuitive for that to be a prefix that is clearly set off from the original type name, and while we could have used T_, KiT_ is less likely to conflict in any way and clarifies what these names are associated with.
 
